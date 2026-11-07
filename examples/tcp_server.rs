@@ -72,12 +72,12 @@ impl Handler for Test {
             None => return,
         };
         let poller = EventLoopBuilder::get_current_loop();
-        let job = Arc::new(Mutex::new(move |_| {
+        let job = Arc::new(move |_| {
             let mut conn = conn.lock().unwrap();
             conn.send(
                 BytesMut::from(&b"HTTP/1.1 200 OK\r\nSet-Cookie:k1=v1\r\nContent-Length: 15\r\nConnection: Keep-Alive\r\n\r\nabcdefghijkldef"[..])
             ).unwrap();
-        }));
+        });
         enqueue_job(poller.clone(), job);
     }
 
@@ -111,7 +111,7 @@ fn main() {
         .init();
 
     debug!("Starting main");
-    let pool = EventLoopPool::new(4);
+    let pool = EventLoopPool::new(2);
     for poller in pool.get_all_poller().iter() {
         let tcp_server = Arc::new(Mutex::new(
             TcpServer::new(

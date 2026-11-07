@@ -42,12 +42,12 @@ impl ClientHandler for TestClient {
 
     fn on_connect(&mut self, conn: Arc<Mutex<TcpConnection>>) {
         let poller = EventLoopBuilder::get_current_loop();
-        let job = Arc::new(Mutex::new(move |_| {
+        let job = Arc::new(move |_| {
             let mut conn = conn.lock().unwrap();
             conn.send(
                 BytesMut::from(&b"GET /klsdjf HTTP/1.1\r\nHost: 0.0.0.0:90\r\nUser-Agent: curl/7.61.1\r\nAccept: */*\r\n"[..])
             ).unwrap();
-        }));
+        });
         enqueue_job(poller.clone(), job);
     }
 
@@ -90,14 +90,14 @@ fn main() {
     let pool = EventLoopPool::new(4);
     for poller in pool.get_all_poller().iter() {
         let poller_clone = poller.clone();
-        let job = Arc::new(Mutex::new(move |_| {
+        let job = Arc::new(move |_| {
             let mut cli = TcpClient::new(poller_clone.clone());
             cli.start_connect(
                 //&"114.0.0.1:90".to_string(),
                 &"127.0.0.1:90".to_string(),
                 Arc::new(Mutex::new(TestClient::new()))
             );
-        }));
+        });
         enqueue_job(poller.clone(), job);
     }
     pool.wait();

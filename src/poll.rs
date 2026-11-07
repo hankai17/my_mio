@@ -248,7 +248,7 @@ impl ReadinessNode {
             update_lock: AtomicBool::new(false),
             readiness_queue: AtomicPtr::new(queue),
             ref_count: AtomicUsize::new(ref_count),
-            job: Arc::new(Mutex::new(move |_| {})),
+            job: Arc::new(move |_| {}),
         }
     }
 
@@ -262,7 +262,7 @@ impl ReadinessNode {
             update_lock: AtomicBool::new(false),
             readiness_queue: AtomicPtr::new(ptr::null_mut()),
             ref_count: AtomicUsize::new(0),
-            job: Arc::new(Mutex::new(move |_| {})),
+            job: Arc::new(move |_| {}),
         }
     }
 
@@ -499,7 +499,7 @@ impl ReadinessQueue {
             if !readiness.is_empty() {
                 let token = unsafe { token(node, next.token_read_pos()) };
                 dst.push_event(Event::new(readiness, token), node.job.clone());
-                node.job = Arc::new(Mutex::new(|_| {}));
+                node.job = Arc::new(|_| {});
             }
         }
     }
@@ -590,7 +590,7 @@ impl Poll {
                 }, 
                 Ready::readable(),
                 PollOpt::edge(),
-                Arc::new(Mutex::new(move |_| {}))
+                Arc::new(move |_| {})
         )?;
         Ok(poll)
     }
@@ -1018,7 +1018,7 @@ impl Registration {
             },
             Ready::empty(),
             PollOpt::empty(),
-            Arc::new(Mutex::new(|_| {})))
+            Arc::new(|_| {}))
     }
 }
 
@@ -1031,7 +1031,7 @@ impl Evented for Registration {
     fn reregister(&self, poll: &Poll, token: TokenEntry, interest: Ready,
             opts: PollOpt) -> io::Result<()> {
         self.inner.update(poll, token, 
-            interest, opts, Arc::new(Mutex::new(|_| {})))
+            interest, opts, Arc::new(|_| {}))
     }
 
     fn deregister(&self, poll: &Poll) -> io::Result<()> {
@@ -1042,7 +1042,7 @@ impl Evented for Registration {
                 },
                 Ready::empty(),
                 PollOpt::empty(),
-                Arc::new(Mutex::new(|_| {}))
+                Arc::new(|_| {})
         )
     }
 }

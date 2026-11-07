@@ -80,14 +80,14 @@ impl TcpServer {
             })
         );
 
-        let job = Arc::new(Mutex::new(
+        let job = Arc::new(
             enclose! {
                 (conn)
                 move |val: i64| {
                     conn.lock().unwrap().handle_event(val).unwrap();
                 }
             }
-        ));
+        );
 
         self.event_loop.register(
             &conn.lock().unwrap().tcp_stream,
@@ -106,11 +106,11 @@ impl TcpServer {
     pub fn start_internal(this: Arc<Mutex<Self>>) {
         let acceptor = this.lock().unwrap().acceptor.clone();
         this.lock().unwrap().acceptor.lock().unwrap().bind(
-            Arc::new(Mutex::new(
+            Arc::new(
                 move |val: i64| {
                     acceptor.lock().unwrap().handle_read(val);
                 }
-            ))
+            )
         );
 
         let job = Box::new(
@@ -208,14 +208,14 @@ impl TcpClient {
                 })
             );
 
-            let job = Arc::new(Mutex::new(
+            let job = Arc::new(
                 enclose! {
                     (conn)
                     move |val: i64| {
                         conn.lock().unwrap().handle_event(val).unwrap();
                     }
                 }
-            ));
+            );
 
             event_loop.deregister(&conn.lock().unwrap().tcp_stream).unwrap();
 

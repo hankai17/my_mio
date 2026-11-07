@@ -99,14 +99,14 @@ impl Connector {
         debug!("connect stream: {:?}", stream);
 
         this.lock().unwrap().tcp_stream = Some(stream);
-        let job = Arc::new(Mutex::new(
+        let job = Arc::new(
             enclose! {
                 (this)
                 move |val: i64| {
                     this.lock().unwrap().handle_event(val).unwrap();
                 }
             }
-        ));
+        );
 
         let event_loop = this.lock().unwrap().event_loop.clone();
 

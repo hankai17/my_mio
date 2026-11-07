@@ -3,7 +3,7 @@ use slab::Slab;
 use std::{io, cmp, fmt, u64, usize, iter, thread};
 use std::time::{Duration, Instant};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use event::Evented;
 use {convert, Ready, Poll, PollOpt, Token, Registration, SetReadiness, Job, TokenEntry};
 
@@ -387,9 +387,9 @@ impl<T> Evented for Timer<T> {
             opts: PollOpt) -> io::Result<()> {
         match self.inner.borrow() {
             Some(inner) => inner.registration.update(poll, token, interest, opts, 
-                Arc::new(Mutex::new(move |_| {
+                Arc::new(move |_| {
                     println!("null reregister for Timer")
-                }))
+                })
             ),
             None => Err(io::Error::new(io::ErrorKind::Other,
                     "receiver not register")),

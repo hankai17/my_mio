@@ -1,6 +1,6 @@
 use {Poll, Token};
 use std::{fmt, io, ops};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use log::debug;
 
 const READABLE: usize = 0b00001;
@@ -255,7 +255,7 @@ impl Event {
     pub fn token(&self) -> TokenEntry { self.token }
 }
 
-pub type Job = Arc<Mutex<dyn FnMut(i64) + 'static + Send + Sync>>;
+pub type Job = Arc<dyn Fn(i64) + Send + Sync + 'static>;
 pub type TimerJob = Box<dyn FnMut() + 'static + Send + Sync>;
 
 #[derive(Clone)]

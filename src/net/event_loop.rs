@@ -7,7 +7,7 @@ use timer::{self, Timer, Timeout};
 use std::{io, usize};
 use std::default::Default;
 use std::time::Duration;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread_local;
 use std::thread::{self, JoinHandle};
 use std::cell::UnsafeCell;
@@ -59,7 +59,7 @@ impl EventLoop {
             },
             Ready::readable(),
             PollOpt::edge(),
-            Arc::new(Mutex::new(move |_| {}))
+            Arc::new(move |_| {})
         )?;
         Ok(EventLoop {
             run: AtomicBool::new(false),
@@ -131,11 +131,9 @@ impl EventLoop {
                             }
                         },
                         _ => {
-                            let job = &mut job_entry.job;
+                            let job = &job_entry.job;
                             let ready = job_entry.ready;
-                            job
-                            .lock()
-                            .unwrap()(ready_as_usize(ready) as i64);
+                            job(ready_as_usize(ready) as i64);
                         }
                     }
                 },
@@ -305,11 +303,11 @@ pub fn enqueue_job(poller: Arc<EventLoop>, cb: Job) {
     let r_clone = r.clone();
     let s_clone = s.clone();
 
-    let job = Arc::new(Mutex::new(move |_| {
+    let job = Arc::new(move |_| {
         let _ = r_clone.clone(); 
         let _ = s_clone.clone();
-        cb.lock().unwrap()(0);
-    }));
+        cb(0);
+    });
     s.set_readiness(Ready::readable()).unwrap();
     poller.register(
             &r,

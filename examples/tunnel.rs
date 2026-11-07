@@ -76,7 +76,7 @@ impl ClientHandler for ServerSession {
         };
 
         let poller = EventLoopBuilder::get_current_loop();
-        let job = Arc::new(Mutex::new(move|_| {
+        let job = Arc::new(move|_| {
             let mut ss = new_conn.lock().unwrap();
             let mut cs = cs.lock().unwrap();
             let bytes = cs.read_buffer.as_mut().unwrap();
@@ -85,7 +85,7 @@ impl ClientHandler for ServerSession {
                 ss.send(bytes.clone()).unwrap();
                 bytes.advance(len);
             }
-        }));
+        });
         enqueue_job(poller.clone(), job);
     }
 
@@ -116,9 +116,9 @@ impl ClientHandler for ServerSession {
         debug!("close client session");
 
         let poller = EventLoopBuilder::get_current_loop();
-        let job = Arc::new(Mutex::new(move|_| {
+        let job = Arc::new(move|_| {
             cs.lock().unwrap().shutdown(Shutdown::Write).unwrap();
-        }));
+        });
         enqueue_job(poller.clone(), job);
     }
 }
@@ -247,9 +247,9 @@ impl Handler for TunnelServer {
         };
         let poller = EventLoopBuilder::get_current_loop();
         let bytes_clone = bytes.clone();
-        let job = Arc::new(Mutex::new(move|_| {
+        let job = Arc::new(move|_| {
             ss.lock().unwrap().send(bytes_clone.clone()).unwrap();
-        }));
+        });
         bytes.advance(bytes.len());
         enqueue_job(poller.clone(), job);
     }
@@ -267,9 +267,9 @@ impl Handler for TunnelServer {
         };
 
         let poller = EventLoopBuilder::get_current_loop();
-        let job = Arc::new(Mutex::new(move|_| {
+        let job = Arc::new(move|_| {
             let _ = ss.lock().unwrap().shutdown(Shutdown::Write);
-        }));
+        });
         enqueue_job(poller.clone(), job);
     }
 }
